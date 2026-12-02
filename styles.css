@@ -63,7 +63,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   --fade: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
   -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in; mask-image: var(--fade); mask-composite: intersect; }
 
-.spin { position: absolute; z-index: 6; width: 150px; height: 150px; left: -72px; top: -56px; }
+/* Centred on the lid's top-left corner in the hero video (16% / 26% of the frame) */
+.spin { --s: 150px; position: absolute; z-index: 6; width: var(--s); height: var(--s); left: calc(16% - var(--s) / 2); top: calc(26% - var(--s) / 2); }
 .spin__ring { transform-box: view-box; transform-origin: 100px 100px; animation: spin-ring 14s linear infinite; }
 .spin circle { fill: var(--yellow); }
 .spin text { font-family: var(--mono); font-weight: 700; font-size: 15.5px; letter-spacing: 2px; fill: var(--ink); }
@@ -205,7 +206,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .footer__logo { text-shadow: 6px 6px 0 var(--yellow); }
 
 @media (max-width: 860px) {
-  .spin { width: 84px; height: 84px; left: -4px; top: -34px; }
+  .spin { --s: 96px; }
   .sticker { font-size: 14px; right: 0; padding: 9px 10px; }
   .steps li { transform: none !important; }
 }
