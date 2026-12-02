@@ -267,3 +267,9 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .card__list { font-family: var(--mono); font-size: 13px; color: var(--cream-dim); margin-left: 4px; }
 .card__save { color: var(--accent); font-weight: 700; filter: brightness(1.25); }
 .line__price s { color: var(--cream-dim); font-size: 11px; margin-left: 4px; }
+
+/* Savings + trial credit */
+.card__credit { display: block; margin-top: 4px; font-size: 12px; color: var(--yellow); }
+.card__credit[hidden], .cart__save[hidden], .check[hidden] { display: none; }
+.cart__save { font-size: 12px; color: var(--yellow); text-align: right; margin-top: -6px; }
+.cart__save:empty { display: none; }

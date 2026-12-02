@@ -107,8 +107,8 @@
    "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "INR",
-    "lowPrice": 310,
-    "highPrice": 9600,
+    "lowPrice": 299,
+    "highPrice": 8299,
     "offerCount": 20,
     "availability": "https://schema.org/InStock",
     "areaServed": [
@@ -150,8 +150,8 @@
    "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "INR",
-    "lowPrice": 310,
-    "highPrice": 9600,
+    "lowPrice": 299,
+    "highPrice": 8299,
     "offerCount": 20,
     "availability": "https://schema.org/InStock",
     "areaServed": [
@@ -193,8 +193,8 @@
    "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "INR",
-    "lowPrice": 310,
-    "highPrice": 9600,
+    "lowPrice": 299,
+    "highPrice": 8299,
     "offerCount": 20,
     "availability": "https://schema.org/InStock",
     "areaServed": [
@@ -236,8 +236,8 @@
    "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "INR",
-    "lowPrice": 310,
-    "highPrice": 9600,
+    "lowPrice": 299,
+    "highPrice": 8299,
     "offerCount": 20,
     "availability": "https://schema.org/InStock",
     "areaServed": [
@@ -279,8 +279,8 @@
    "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "INR",
-    "lowPrice": 310,
-    "highPrice": 9600,
+    "lowPrice": 299,
+    "highPrice": 8299,
     "offerCount": 20,
     "availability": "https://schema.org/InStock",
     "areaServed": [
@@ -325,6 +325,22 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Trial (3 pieces), 1 Week (7 pieces), Fortnight (14 pieces) or 1 Month (30 pieces)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How much does Paapi cost?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "From ₹299 for a 3-piece trial to ₹8,299 for a month of 12.5%. A 5% week pack (7 pieces) is ₹949. Bigger packs cost less per piece, up to 25% off MRP."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is the trial credit?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Start with a 3-piece trial. When you order your first full pack (week, fortnight or month), the price of your trial comes off that order."
      }
     },
     {
@@ -477,6 +493,8 @@
       <details><summary>Is Paapi legal in India?</summary><p>Yes. Paapi gummies are 100% legal, AYUSH-certified Ayurvedic medicine, dispensed only against a prescription from a registered practitioner.</p></details>
       <details><summary>Which Vijaya strengths are available?</summary><p>Every flavour comes in 3%, 5%, 7%, 10% and 12.5% Vijaya extract. Your doctor's prescription decides the strength.</p></details>
       <details><summary>What pack sizes can I order?</summary><p>Trial (3 pieces), 1 Week (7 pieces), Fortnight (14 pieces) or 1 Month (30 pieces).</p></details>
+      <details><summary>How much does Paapi cost?</summary><p>From ₹299 for a 3-piece trial to ₹8,299 for a month of 12.5%. A 5% week pack (7 pieces) is ₹949. Bigger packs cost less per piece, up to 25% off MRP.</p></details>
+      <details><summary>What is the trial credit?</summary><p>Start with a 3-piece trial. When you order your first full pack (week, fortnight or month), the price of your trial comes off that order.</p></details>
       <details><summary>Where does Paapi deliver?</summary><p>Bangalore and Delhi only, for now.</p></details>
       <details><summary>How do I order Paapi gummies?</summary><p>Pick a flavour, strength and pack on getpaapi.in, then send the order on WhatsApp and share your prescription. No prescription? We connect you with an Ayurvedic doctor.</p></details>
       <details><summary>Who can buy Paapi?</summary><p>Adults 21 and over with a valid prescription.</p></details>
@@ -511,7 +529,10 @@
         <option value="Delhi">Delhi</option>
       </select>
       <label class="check"><input type="checkbox" data-rx /> I have a prescription (or need a doctor consult)</label>
+      <label class="check" data-credit-row hidden><input type="checkbox" data-trial-credit /> I've had a Paapi trial. Use my trial credit</label>
       <div class="cart__total"><span>Total</span><b data-cart-total>₹0</b></div>
+      <p class="cart__save" data-cart-save></p>
+      <p class="cart__save" data-credit-note hidden>Your trial price comes off this total on WhatsApp, once we've matched your trial order.</p>
       <button class="btn btn--wa" data-checkout disabled>Order on WhatsApp</button>
       <p class="cart__note">Prescription is verified on WhatsApp before dispatch.</p>
     </div>

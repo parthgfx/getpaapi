@@ -9,25 +9,30 @@ const PRODUCTS = [
 ];
 
 // ---- PRICING ----
-// marketPerPiece = competitor price per piece. Observed: 5% = ₹180, 7% = ₹280
-// (3.5% = ₹140). Others extrapolated at ~₹40 per 1% strength per piece.
 const STRENGTHS = [
-  { id: "3", label: "3%", marketPerPiece: 120 },
-  { id: "5", label: "5%", marketPerPiece: 180 },
-  { id: "7", label: "7%", marketPerPiece: 280 },
-  { id: "10", label: "10%", marketPerPiece: 400 },
-  { id: "12.5", label: "12.5%", marketPerPiece: 500 },
+  { id: "3", label: "3%" },
+  { id: "5", label: "5%" },
+  { id: "7", label: "7%" },
+  { id: "10", label: "10%" },
+  { id: "12.5", label: "12.5%" },
 ];
-// List (struck-through) price = market + ₹350 per 7 pieces.
-// Our price = market minus a pack discount that grows with pack size,
-// so bigger (pricier) packs always save more. Week at 24% keeps 5% / 7 pcs at ₹960.
-const LIST_UP_PER_7 = 350;
 const PACKS = [
-  { id: "trial", label: "Trial", pieces: 3, off: 0.15 },
-  { id: "week", label: "1 Week", pieces: 7, off: 0.24 },
-  { id: "fortnight", label: "Fortnight", pieces: 14, off: 0.30 },
-  { id: "month", label: "1 Month", pieces: 30, off: 0.36 },
+  { id: "trial", label: "Trial", pieces: 3 },
+  { id: "week", label: "1 Week", pieces: 7 },
+  { id: "fortnight", label: "Fortnight", pieces: 14 },
+  { id: "month", label: "1 Month", pieces: 30 },
 ];
+// ₹ per pack, in PACKS order: trial, week, fortnight, month.
+// sale = what we charge. mrp = struck-through price; it MUST match the MRP printed on each pack.
+// Discount off MRP grows with pack size (~10% trial → 25% month); ₹ saved grows with strength.
+const PRICES = {
+  "3":    { sale: [299, 599, 1099, 2149],  mrp: [329, 699, 1349, 2849] },
+  "5":    { sale: [499, 949, 1749, 3399],  mrp: [549, 1099, 2199, 4549] },
+  "7":    { sale: [699, 1399, 2599, 4999], mrp: [799, 1649, 3249, 6649] },
+  "10":   { sale: [949, 1899, 3499, 6849], mrp: [1049, 2249, 4349, 9149] },
+  "12.5": { sale: [1149, 2299, 4249, 8299], mrp: [1299, 2699, 5299, 11049] },
+};
+// Trial credit: the trial price comes off the customer's first full pack (verified on WhatsApp).
 const DEFAULT = { strength: "5", pack: "week" };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -35,13 +40,10 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const inr = (n) => "₹" + n.toLocaleString("en-IN");
 const byId = (list, id) => list.find((x) => x.id === id);
 
-// Returns { sale, list, save } in ₹, rounded to the nearest ₹10
-const r10 = (x) => Math.round(x / 10) * 10;
+// Returns { sale, list, save, pct } in ₹ (list = printed MRP)
 function quote(strengthId, packId) {
-  const st = byId(STRENGTHS, strengthId), pk = byId(PACKS, packId);
-  const market = st.marketPerPiece * pk.pieces;
-  const list = r10(market + (LIST_UP_PER_7 * pk.pieces) / 7);
-  const sale = r10(market * (1 - pk.off));
+  const i = PACKS.findIndex((p) => p.id === packId);
+  const sale = PRICES[strengthId].sale[i], list = PRICES[strengthId].mrp[i];
   return { sale, list, save: list - sale, pct: Math.round(((list - sale) / list) * 100) };
 }
 const priceOf = (st, pk) => quote(st, pk).sale;
@@ -89,6 +91,7 @@ $("[data-products]").innerHTML = PRODUCTS.map((p) => `
         <div class="card__pricebox">
           <div><span class="card__price" data-price></span> <s class="card__list" data-list></s></div>
           <small class="card__unit"><span class="card__save" data-save></span> · <span data-unit></span></small>
+          <small class="card__credit" data-credit hidden>Trial price comes off your first full pack</small>
         </div>
         <button class="card__add" data-add>Add to cart</button>
       </div>
@@ -110,6 +113,7 @@ function refreshCard(card) {
   $("[data-save]", card).textContent = `Save ${inr(save)} (${pct}% off)`;
   $("[data-unit]", card).textContent = `${inr(Math.round(sale / byId(PACKS, pk).pieces))}/piece`;
   $("[data-tag]", card).textContent = `${byId(STRENGTHS, st).label} Vijaya`;
+  $("[data-credit]", card).hidden = pk !== "trial";
 }
 $$("[data-card]").forEach((card) => {
   refreshCard(card);
@@ -140,6 +144,8 @@ function save() { store.set("paapi-cart", cart); render(); }
 
 const cartKeys = () => Object.keys(cart).filter((k) => cart[k] > 0);
 const cartTotal = (keys) => keys.reduce((n, k) => n + cart[k] * parseKey(k).price, 0);
+const cartMrp = (keys) => keys.reduce((n, k) => { const { st, pk } = parseKey(k); return n + cart[k] * quote(st.id, pk.id).list; }, 0);
+const hasFullPack = (keys) => keys.some((k) => parseKey(k).pk.id !== "trial");
 
 function setQty(key, q) {
   if (q > 0) cart[key] = q;
@@ -151,6 +157,12 @@ function render() {
   const keys = cartKeys();
   $$("[data-cart-count]").forEach((el) => (el.textContent = keys.reduce((n, k) => n + cart[k], 0)));
   $("[data-cart-total]").textContent = inr(cartTotal(keys));
+  const saved = cartMrp(keys) - cartTotal(keys);
+  $("[data-cart-save]").textContent = saved > 0 ? `You save ${inr(saved)} on MRP` : "";
+  const full = hasFullPack(keys);
+  $("[data-credit-row]").hidden = !full;
+  if (!full) credit.checked = false;
+  $("[data-credit-note]").hidden = !credit.checked;
   $("[data-cart-items]").innerHTML = keys.length
     ? keys.map((k) => {
         const { p, st, pk, price } = parseKey(k);
@@ -177,23 +189,52 @@ function render() {
 
 const rx = $("[data-rx]");
 const city = $("[data-city]");
+const credit = $("[data-trial-credit]");
 function updateCheckout() {
   $("[data-checkout]").disabled = !(cartKeys().length && rx.checked);
 }
 rx.addEventListener("change", updateCheckout);
+credit.addEventListener("change", () => ($("[data-credit-note]").hidden = !credit.checked));
+
+// Short reference so an order can be found in the chat later, e.g. PAAPI-0212-4821
+const orderRef = () => {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `PAAPI-${dd}${mm}-${Math.floor(1000 + Math.random() * 9000)}`;
+};
+
+function orderMessage(keys) {
+  const total = cartTotal(keys), mrp = cartMrp(keys);
+  const packs = keys.reduce((n, k) => n + cart[k], 0);
+  const pieces = keys.reduce((n, k) => n + cart[k] * parseKey(k).pk.pieces, 0);
+  const lines = keys.map((k, i) => {
+    const { p, st, pk, price } = parseKey(k);
+    const q = quote(st.id, pk.id);
+    return [
+      `${i + 1}. *${p.name}* — ${st.label} Vijaya, ${pk.label} (${pk.pieces} pcs)`,
+      `   ${cart[k]} × ${inr(price)} = ${inr(price * cart[k])}  (MRP ${inr(q.list)} each)`,
+    ].join("\n");
+  });
+  return [
+    "Hi Paapi! I'd like to place this order.",
+    "",
+    `*Order ${orderRef()}*`,
+    ...lines,
+    "",
+    `Packs: ${packs} · Pieces: ${pieces}`,
+    `MRP total: ${inr(mrp)}`,
+    `You save: ${inr(mrp - total)}`,
+    `*Total to pay: ${inr(total)}*`,
+    credit.checked ? "Trial credit: Yes, I've had a Paapi trial. Please deduct its price from this order." : null,
+    "",
+    `Deliver to: ${city.value}`,
+    "Prescription: I'll share it here (or I need a doctor consult).",
+    "I'll send my name and delivery address next.",
+  ].filter((l) => l !== null).join("\n");
+}
 
 $("[data-checkout]").addEventListener("click", () => {
-  const keys = cartKeys();
-  const msg = [
-    "Hi Paapi! I'd like to order:",
-    ...keys.map((k) => {
-      const { p, st, pk, price } = parseKey(k);
-      return `• ${p.name}, ${st.label} Vijaya, ${pk.label} (${pk.pieces} pcs) × ${cart[k]} — ${inr(price * cart[k])}`;
-    }),
-    `Total: ${inr(cartTotal(keys))}`,
-    `City: ${city.value}`,
-    "I'll share my prescription here (or need a doctor consult).",
-  ].join("\n");
+  const msg = orderMessage(cartKeys());
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
 });
 
