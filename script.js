@@ -196,13 +196,6 @@ function updateCheckout() {
 rx.addEventListener("change", updateCheckout);
 credit.addEventListener("change", () => ($("[data-credit-note]").hidden = !credit.checked));
 
-// Short reference so an order can be found in the chat later, e.g. PAAPI-0212-4821
-const orderRef = () => {
-  const d = new Date();
-  const dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0");
-  return `PAAPI-${dd}${mm}-${Math.floor(1000 + Math.random() * 9000)}`;
-};
-
 function orderMessage(keys) {
   const total = cartTotal(keys), mrp = cartMrp(keys);
   const packs = keys.reduce((n, k) => n + cart[k], 0);
@@ -218,7 +211,7 @@ function orderMessage(keys) {
   return [
     "Hi Paapi! I'd like to place this order.",
     "",
-    `*Order ${orderRef()}*`,
+    "*My order*",
     ...lines,
     "",
     `Packs: ${packs} · Pieces: ${pieces}`,
