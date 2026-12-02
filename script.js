@@ -1,5 +1,5 @@
 // ---- CONFIG: replace before launch ----
-const WHATSAPP_NUMBER = "919999999999"; // TODO: real number, country code, no "+"
+const WHATSAPP_NUMBER = "917838843233"; // country code, no "+"
 const PRODUCTS = [
   { id: "bloody-berry", name: "Bloody Berry", note: "Mixed berry. Wicked sweet.", accent: "#e5197a" },
   { id: "rose-reaper", name: "Rose Reaper", note: "Gulab, with a bite.", accent: "#c8262b" },
@@ -8,19 +8,25 @@ const PRODUCTS = [
   { id: "sinful-sour", name: "Sinful Sour", note: "Green apple, extra sour.", accent: "#4d7a36" },
 ];
 
-// Vijaya extract strength -> price per piece (TODO: confirm real prices)
+// ---- PRICING ----
+// marketPerPiece = competitor price per piece. Observed: 5% = ₹180, 7% = ₹280
+// (3.5% = ₹140). Others extrapolated at ~₹40 per 1% strength per piece.
 const STRENGTHS = [
-  { id: "3", label: "3%", perPiece: 60 },
-  { id: "5", label: "5%", perPiece: 70 },
-  { id: "7", label: "7%", perPiece: 85 },
-  { id: "10", label: "10%", perPiece: 100 },
-  { id: "12.5", label: "12.5%", perPiece: 120 },
+  { id: "3", label: "3%", marketPerPiece: 120 },
+  { id: "5", label: "5%", marketPerPiece: 180 },
+  { id: "7", label: "7%", marketPerPiece: 280 },
+  { id: "10", label: "10%", marketPerPiece: 400 },
+  { id: "12.5", label: "12.5%", marketPerPiece: 500 },
 ];
-// Pack size (1 piece a day) -> bulk discount (TODO: confirm)
+// Rule, defined on a 7-piece pack: list price = market + ₹350, our price = market − ₹300.
+// Other packs use the same per-piece rates (₹50 up / ₹300÷7 down per piece).
+const LIST_UP_PER_7 = 350;
+const SALE_DOWN_PER_7 = 300;
 const PACKS = [
-  { id: "week", label: "1 Week", pieces: 7, discount: 0 },
-  { id: "fortnight", label: "Fortnight", pieces: 14, discount: 0.05 },
-  { id: "month", label: "1 Month", pieces: 30, discount: 0.1 },
+  { id: "trial", label: "Trial", pieces: 3 },
+  { id: "week", label: "1 Week", pieces: 7 },
+  { id: "fortnight", label: "Fortnight", pieces: 14 },
+  { id: "month", label: "1 Month", pieces: 30 },
 ];
 const DEFAULT = { strength: "5", pack: "week" };
 
@@ -29,12 +35,16 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const inr = (n) => "₹" + n.toLocaleString("en-IN");
 const byId = (list, id) => list.find((x) => x.id === id);
 
-// Prices end in 9, e.g. 489, 1889
-function priceOf(strengthId, packId) {
+// Returns { sale, list, save } in ₹, rounded to the nearest ₹10
+const r10 = (x) => Math.round(x / 10) * 10;
+function quote(strengthId, packId) {
   const st = byId(STRENGTHS, strengthId), pk = byId(PACKS, packId);
-  const raw = st.perPiece * pk.pieces * (1 - pk.discount);
-  return Math.max(9, Math.round(raw / 10) * 10 - 1);
+  const market = st.marketPerPiece * pk.pieces;
+  const list = r10(market + (LIST_UP_PER_7 * pk.pieces) / 7);
+  const sale = r10(market - (SALE_DOWN_PER_7 * pk.pieces) / 7);
+  return { sale, list, save: list - sale };
 }
+const priceOf = (st, pk) => quote(st, pk).sale;
 
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -76,7 +86,10 @@ $("[data-products]").innerHTML = PRODUCTS.map((p) => `
       ${chips("strength", p.id, STRENGTHS, DEFAULT.strength, (s) => s.label)}
       ${chips("pack", p.id, PACKS, DEFAULT.pack, (k) => `<b>${k.label}</b><small>${k.pieces} pcs</small>`)}
       <div class="card__row">
-        <div class="card__pricebox"><span class="card__price" data-price></span><small class="card__unit" data-unit></small></div>
+        <div class="card__pricebox">
+          <div><span class="card__price" data-price></span> <s class="card__list" data-list></s></div>
+          <small class="card__unit"><span class="card__save" data-save></span> · <span data-unit></span></small>
+        </div>
         <button class="card__add" data-add>Add to cart</button>
       </div>
     </div>
@@ -91,9 +104,11 @@ function readCard(card) {
 }
 function refreshCard(card) {
   const { st, pk } = readCard(card);
-  const price = priceOf(st, pk);
-  $("[data-price]", card).textContent = inr(price);
-  $("[data-unit]", card).textContent = `${inr(Math.round(price / byId(PACKS, pk).pieces))} a day`;
+  const { sale, list, save } = quote(st, pk);
+  $("[data-price]", card).textContent = inr(sale);
+  $("[data-list]", card).textContent = inr(list);
+  $("[data-save]", card).textContent = `Save ${inr(save)}`;
+  $("[data-unit]", card).textContent = `${inr(Math.round(sale / byId(PACKS, pk).pieces))}/piece`;
   $("[data-tag]", card).textContent = `${byId(STRENGTHS, st).label} Vijaya`;
 }
 $$("[data-card]").forEach((card) => {
@@ -145,7 +160,7 @@ function render() {
         <div>
           <div class="line__name">${p.name}</div>
           <div class="line__meta">${st.label} · ${pk.label} (${pk.pieces} pcs)</div>
-          <div class="line__price">${inr(price)}</div>
+          <div class="line__price">${inr(price)} <s>${inr(quote(st.id, pk.id).list)}</s></div>
         </div>
         <div class="qty">
           <button data-dec="${k}" aria-label="Decrease">−</button>

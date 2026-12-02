@@ -265,3 +265,10 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .card__price { font-size: 20px; }
 .card__unit { font-family: var(--mono); font-size: 11px; color: var(--cream-dim); }
 .line__meta { font-family: var(--mono); font-size: 11px; color: var(--cream-dim); margin: 2px 0; }
+
+/* ---- Pricing display ---- */
+.opt__chips--4 { grid-template-columns: repeat(4, 1fr); }
+.opt__chips--4 .chip span b { font-size: 11px; letter-spacing: -.01em; }
+.card__list { font-family: var(--mono); font-size: 13px; color: var(--cream-dim); margin-left: 4px; }
+.card__save { color: var(--accent); font-weight: 700; filter: brightness(1.25); }
+.line__price s { color: var(--cream-dim); font-size: 11px; margin-left: 4px; }
