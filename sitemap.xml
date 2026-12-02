@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://getpaapi.in/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://getpaapi.in/assets/products/bloody-berry.jpg</image:loc></image:image>
+    <image:image><image:loc>https://getpaapi.in/assets/products/rose-reaper.jpg</image:loc></image:image>
+    <image:image><image:loc>https://getpaapi.in/assets/products/orange-ogre.jpg</image:loc></image:image>
+    <image:image><image:loc>https://getpaapi.in/assets/products/mango-malice.jpg</image:loc></image:image>
+    <image:image><image:loc>https://getpaapi.in/assets/products/sinful-sour.jpg</image:loc></image:image>
+  </url>
+</urlset>

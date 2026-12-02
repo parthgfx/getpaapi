@@ -1,50 +1,115 @@
 // ---- CONFIG: replace before launch ----
 const WHATSAPP_NUMBER = "919999999999"; // TODO: real number, country code, no "+"
 const PRODUCTS = [
-  // TODO: confirm prices
-  { id: "bloody-berry", name: "Bloody Berry", note: "Mixed berry. Wicked sweet.", price: 1499, accent: "#e5197a" },
-  { id: "rose-reaper", name: "Rose Reaper", note: "Gulab, with a bite.", price: 1499, accent: "#c8262b" },
-  { id: "orange-ogre", name: "Orange Ogre", note: "Sun-ripe orange.", price: 1499, accent: "#f07a1a" },
-  { id: "mango-malice", name: "Mango Malice", note: "Alphonso. Unrepentant.", price: 1499, accent: "#f2b316" },
-  { id: "sinful-sour", name: "Sinful Sour", note: "Green apple, extra sour.", price: 1499, accent: "#4d7a36" },
+  { id: "bloody-berry", name: "Bloody Berry", note: "Mixed berry. Wicked sweet.", accent: "#e5197a" },
+  { id: "rose-reaper", name: "Rose Reaper", note: "Gulab, with a bite.", accent: "#c8262b" },
+  { id: "orange-ogre", name: "Orange Ogre", note: "Sun-ripe orange.", accent: "#f07a1a" },
+  { id: "mango-malice", name: "Mango Malice", note: "Alphonso. Unrepentant.", accent: "#f2b316" },
+  { id: "sinful-sour", name: "Sinful Sour", note: "Green apple, extra sour.", accent: "#4d7a36" },
 ];
+
+// Vijaya extract strength -> price per piece (TODO: confirm real prices)
+const STRENGTHS = [
+  { id: "3", label: "3%", perPiece: 60 },
+  { id: "5", label: "5%", perPiece: 70 },
+  { id: "7", label: "7%", perPiece: 85 },
+  { id: "10", label: "10%", perPiece: 100 },
+  { id: "12.5", label: "12.5%", perPiece: 120 },
+];
+// Pack size (1 piece a day) -> bulk discount (TODO: confirm)
+const PACKS = [
+  { id: "week", label: "1 Week", pieces: 7, discount: 0 },
+  { id: "fortnight", label: "Fortnight", pieces: 14, discount: 0.05 },
+  { id: "month", label: "1 Month", pieces: 30, discount: 0.1 },
+];
+const DEFAULT = { strength: "5", pack: "week" };
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const inr = (n) => "₹" + n.toLocaleString("en-IN");
+const byId = (list, id) => list.find((x) => x.id === id);
+
+// Prices end in 9, e.g. 489, 1889
+function priceOf(strengthId, packId) {
+  const st = byId(STRENGTHS, strengthId), pk = byId(PACKS, packId);
+  const raw = st.perPiece * pk.pieces * (1 - pk.discount);
+  return Math.max(9, Math.round(raw / 10) * 10 - 1);
+}
 
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 
-let cart = store.get("paapi-cart") || {};
+// Cart: { "flavour|strength|pack": qty }. Drops entries from the old format.
+const parseKey = (k) => {
+  const [f, st, pk] = k.split("|");
+  const p = byId(PRODUCTS, f), s = byId(STRENGTHS, st), n = byId(PACKS, pk);
+  return p && s && n ? { p, st: s, pk: n, price: priceOf(st, pk) } : null;
+};
+const saved = store.get("paapi-cart") || {};
+let cart = Object.fromEntries(Object.entries(saved).filter(([k, q]) => parseKey(k) && q > 0));
 
 // ---- Products ----
+const chips = (group, pid, items, sel, label) => `
+  <fieldset class="opt">
+    <legend>${group === "strength" ? "Vijaya strength" : "Pack · 1 a day"}</legend>
+    <div class="opt__chips opt__chips--${items.length}">
+      ${items.map((it) => `
+        <label class="chip">
+          <input type="radio" name="${pid}-${group}" value="${it.id}" ${it.id === sel ? "checked" : ""} />
+          <span>${label(it)}</span>
+        </label>`).join("")}
+    </div>
+  </fieldset>`;
+
 $("[data-products]").innerHTML = PRODUCTS.map((p) => `
-  <article class="card" style="--accent:${p.accent}">
+  <article class="card" style="--accent:${p.accent}" data-card="${p.id}">
     <div class="card__img">
       <img src="assets/products/${p.id}.jpg" alt="${p.name} tin" loading="lazy" />
       <img class="card__alt" src="assets/products/${p.id}-open.jpg" alt="" loading="lazy" aria-hidden="true" />
-      <span class="card__tag">5% Vijaya</span>
+      <span class="card__tag" data-tag></span>
     </div>
     <div class="card__body">
       <h3 class="card__name">${p.name}</h3>
       <p class="card__note">${p.note}</p>
+      ${chips("strength", p.id, STRENGTHS, DEFAULT.strength, (s) => s.label)}
+      ${chips("pack", p.id, PACKS, DEFAULT.pack, (k) => `<b>${k.label}</b><small>${k.pieces} pcs</small>`)}
       <div class="card__row">
-        <span class="card__price">${inr(p.price)}</span>
-        <button class="card__add" data-add="${p.id}">Add to cart</button>
+        <div class="card__pricebox"><span class="card__price" data-price></span><small class="card__unit" data-unit></small></div>
+        <button class="card__add" data-add>Add to cart</button>
       </div>
     </div>
   </article>`).join("");
 
-$$("[data-add]").forEach((b) => b.addEventListener("click", () => {
-  cart[b.dataset.add] = (cart[b.dataset.add] || 0) + 1;
-  save();
-  b.textContent = "Added ✓";
-  b.classList.add("added");
-  setTimeout(() => { b.textContent = "Add to cart"; b.classList.remove("added"); }, 1200);
-}));
+function readCard(card) {
+  return {
+    f: card.dataset.card,
+    st: $("input[name$='-strength']:checked", card).value,
+    pk: $("input[name$='-pack']:checked", card).value,
+  };
+}
+function refreshCard(card) {
+  const { st, pk } = readCard(card);
+  const price = priceOf(st, pk);
+  $("[data-price]", card).textContent = inr(price);
+  $("[data-unit]", card).textContent = `${inr(Math.round(price / byId(PACKS, pk).pieces))} a day`;
+  $("[data-tag]", card).textContent = `${byId(STRENGTHS, st).label} Vijaya`;
+}
+$$("[data-card]").forEach((card) => {
+  refreshCard(card);
+  card.addEventListener("change", () => refreshCard(card));
+  const b = $("[data-add]", card);
+  b.addEventListener("click", () => {
+    const { f, st, pk } = readCard(card);
+    const key = `${f}|${st}|${pk}`;
+    cart[key] = (cart[key] || 0) + 1;
+    save();
+    b.textContent = "Added ✓";
+    b.classList.add("added");
+    setTimeout(() => { b.textContent = "Add to cart"; b.classList.remove("added"); }, 1200);
+  });
+});
 
 // ---- Cart ----
 const drawer = $("[data-cart]");
@@ -58,44 +123,59 @@ document.addEventListener("keydown", (e) => e.key === "Escape" && closeCart());
 
 function save() { store.set("paapi-cart", cart); render(); }
 
+const cartKeys = () => Object.keys(cart).filter((k) => cart[k] > 0);
+const cartTotal = (keys) => keys.reduce((n, k) => n + cart[k] * parseKey(k).price, 0);
+
+function setQty(key, q) {
+  if (q > 0) cart[key] = q;
+  else cart = Object.fromEntries(Object.entries(cart).filter(([k]) => k !== key));
+  save();
+}
+
 function render() {
-  const lines = PRODUCTS.filter((p) => cart[p.id] > 0);
-  const count = lines.reduce((n, p) => n + cart[p.id], 0);
-  const total = lines.reduce((n, p) => n + cart[p.id] * p.price, 0);
-  $$("[data-cart-count]").forEach((el) => (el.textContent = count));
-  $("[data-cart-total]").textContent = inr(total);
-  $("[data-cart-items]").innerHTML = lines.length
-    ? lines.map((p) => `
+  const keys = cartKeys();
+  $$("[data-cart-count]").forEach((el) => (el.textContent = keys.reduce((n, k) => n + cart[k], 0)));
+  $("[data-cart-total]").textContent = inr(cartTotal(keys));
+  $("[data-cart-items]").innerHTML = keys.length
+    ? keys.map((k) => {
+        const { p, st, pk, price } = parseKey(k);
+        return `
       <div class="line">
         <img src="assets/products/${p.id}.jpg" alt="" />
-        <div><div class="line__name">${p.name}</div><div class="line__price">${inr(p.price)}</div></div>
-        <div class="qty">
-          <button data-dec="${p.id}" aria-label="Decrease">−</button>
-          <span>${cart[p.id]}</span>
-          <button data-inc="${p.id}" aria-label="Increase">+</button>
+        <div>
+          <div class="line__name">${p.name}</div>
+          <div class="line__meta">${st.label} · ${pk.label} (${pk.pieces} pcs)</div>
+          <div class="line__price">${inr(price)}</div>
         </div>
-      </div>`).join("")
+        <div class="qty">
+          <button data-dec="${k}" aria-label="Decrease">−</button>
+          <span>${cart[k]}</span>
+          <button data-inc="${k}" aria-label="Increase">+</button>
+        </div>
+      </div>`;
+      }).join("")
     : `<p class="cart__empty">Your cart is empty. No sins yet.</p>`;
-  $$("[data-inc]").forEach((b) => b.onclick = () => { cart[b.dataset.inc]++; save(); });
-  $$("[data-dec]").forEach((b) => b.onclick = () => { cart[b.dataset.dec]--; if (cart[b.dataset.dec] <= 0) delete cart[b.dataset.dec]; save(); });
+  $$("[data-inc]").forEach((b) => b.onclick = () => setQty(b.dataset.inc, cart[b.dataset.inc] + 1));
+  $$("[data-dec]").forEach((b) => b.onclick = () => setQty(b.dataset.dec, cart[b.dataset.dec] - 1));
   updateCheckout();
 }
 
 const rx = $("[data-rx]");
 const city = $("[data-city]");
 function updateCheckout() {
-  const hasItems = Object.values(cart).some((q) => q > 0);
-  $("[data-checkout]").disabled = !(hasItems && rx.checked);
+  $("[data-checkout]").disabled = !(cartKeys().length && rx.checked);
 }
 rx.addEventListener("change", updateCheckout);
 
 $("[data-checkout]").addEventListener("click", () => {
-  const lines = PRODUCTS.filter((p) => cart[p.id] > 0);
-  const total = lines.reduce((n, p) => n + cart[p.id] * p.price, 0);
+  const keys = cartKeys();
   const msg = [
     "Hi Paapi! I'd like to order:",
-    ...lines.map((p) => `• ${p.name} × ${cart[p.id]} — ${inr(p.price * cart[p.id])}`),
-    `Total: ${inr(total)}`,
+    ...keys.map((k) => {
+      const { p, st, pk, price } = parseKey(k);
+      return `• ${p.name}, ${st.label} Vijaya, ${pk.label} (${pk.pieces} pcs) × ${cart[k]} — ${inr(price * cart[k])}`;
+    }),
+    `Total: ${inr(cartTotal(keys))}`,
     `City: ${city.value}`,
     "I'll share my prescription here (or need a doctor consult).",
   ].join("\n");
