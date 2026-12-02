@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <rect x="31" y="19" width="4" height="14" fill="#000"/>
+      <circle cx="35" cy="26" r="7" fill="#000"/>
+    </mask>
+    <g id="p">
+      <rect x="20" y="13" width="11" height="38"/>
+      <rect x="20" y="13" width="15" height="26"/>
+      <rect x="14" y="13" width="17" height="6"/>
+      <rect x="14" y="45" width="23" height="6"/>
+      <circle cx="35" cy="26" r="13"/>
+    </g>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#e5197a"/>
+  <g mask="url(#c)"><g transform="translate(3 3)" fill="#15100c"><use href="#p"/></g></g>
+  <g mask="url(#c)" fill="#f3e3c3"><use href="#p"/></g>
+</svg>

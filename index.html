@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paapi Mfg Co. — Vijaya Gummies</title>
+  <meta name="description" content="Paapi Mfg Co. 5% Vijaya gummies. 100% legal, AYUSH-certified, prescription-based Ayurvedic medicine. Order on WhatsApp — Bangalore &amp; Delhi only." />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#15100c" />
+  <meta property="og:title" content="Paapi Mfg Co. — Vijaya Gummies" />
+  <meta property="og:description" content="5% Vijaya gummies. AYUSH-certified, prescription-based. Order on WhatsApp — Bangalore &amp; Delhi only." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="assets/og.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Ticker -->
+  <div class="ticker" aria-label="Notices">
+    <div class="ticker__track">
+      <span>100% Legal</span><span>AYUSH Certified</span><span>Prescription Based</span><span>Bangalore &amp; Delhi only</span><span>Order on WhatsApp</span>
+      <span aria-hidden="true">100% Legal</span><span aria-hidden="true">AYUSH Certified</span><span aria-hidden="true">Prescription Based</span><span aria-hidden="true">Bangalore &amp; Delhi only</span><span aria-hidden="true">Order on WhatsApp</span>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <header class="nav">
+    <a href="#top" class="nav__logo">Paapi<span>Mfg Co.</span></a>
+    <nav class="nav__links">
+      <a href="#shop">Shop</a>
+      <a href="#how">How it works</a>
+      <button class="nav__cart" data-open-cart>Cart (<span data-cart-count>0</span>)</button>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="label">Ayurvedic Medicine No. 1 · 5% Vijaya</p>
+        <h1>Sweet<br>little<br><em class="wobble">sins.</em></h1>
+        <p class="hero__sub">Vijaya gummies, made the old way.<br>Prescribed the right way.</p>
+        <div class="hero__ctas">
+          <a href="#shop" class="btn btn--primary">Shop flavours →</a>
+          <a href="#how" class="btn btn--ghost">How to order</a>
+        </div>
+      </div>
+      <div class="hero__media">
+        <video class="hero__img" autoplay muted loop playsinline preload="auto" poster="assets/hero-orange.jpg" width="1080" height="1080" aria-label="An open Orange Ogre tin, its lid floating above a tray of sugar-dusted orange gummies, turning slowly" data-hero-video>
+          <source src="assets/hero-orange.mp4" type="video/mp4" />
+        </video>
+        <svg class="spin" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+          <circle cx="100" cy="100" r="98" />
+          <g class="spin__ring"><text><textPath href="#circ">AYUSH CERTIFIED ✦ 100% LEGAL ✦ RX ONLY ✦</textPath></text></g>
+          <text x="100" y="112" text-anchor="middle" class="spin__mid">5%</text>
+        </svg>
+        <span class="sticker sticker--a">BLR + DEL<br>only!</span>
+      </div>
+    </section>
+
+    <!-- Flavour marquee -->
+    <div class="flavours" aria-hidden="true">
+      <div class="flavours__track">
+        <span style="--c:var(--pink)">Bloody Berry</span><span style="--c:var(--red)">Rose Reaper</span><span style="--c:var(--orange)">Orange Ogre</span><span style="--c:var(--yellow)">Mango Malice</span><span style="--c:var(--green)">Sinful Sour</span>
+        <span style="--c:var(--pink)">Bloody Berry</span><span style="--c:var(--red)">Rose Reaper</span><span style="--c:var(--orange)">Orange Ogre</span><span style="--c:var(--yellow)">Mango Malice</span><span style="--c:var(--green)">Sinful Sour</span>
+      </div>
+    </div>
+
+    <!-- Trust strip -->
+    <section class="trust">
+      <div><b>100%</b><span>Legal</span></div>
+      <div><b>AYUSH</b><span>Certified</span></div>
+      <div><b>Rx</b><span>Prescription based</span></div>
+      <div><b>BLR · DEL</b><span>Delivery only</span></div>
+    </section>
+
+    <!-- Shop -->
+    <section id="shop" class="shop">
+      <div class="section-head">
+        <p class="label">The Tins</p>
+        <h2>Pick your poison.</h2>
+      </div>
+      <div class="grid" data-products></div>
+    </section>
+
+    <!-- Lifestyle placeholder band -->
+    <section class="band">
+      <img class="band__img" src="assets/lifestyle-band.jpg" width="2520" height="1080" loading="lazy" alt="Five Paapi tins fanned out on a carved wooden table with marigolds, brass bowls and gummies, in light through a jaali screen" />
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="how">
+      <div class="section-head">
+        <p class="label">How it works</p>
+        <h2>Three steps.<br>No sins skipped.</h2>
+      </div>
+      <ol class="steps">
+        <li><span>01</span><h3>Fill your cart</h3><p>Pick tins and quantities here.</p></li>
+        <li><span>02</span><h3>Send on WhatsApp</h3><p>Your order opens as a WhatsApp message.</p></li>
+        <li><span>03</span><h3>Share a prescription</h3><p>No prescription? We'll connect you with an Ayurvedic doctor.</p></li>
+      </ol>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq">
+      <details><summary>Is this legal?</summary><p>Yes. Paapi gummies are AYUSH-certified Ayurvedic medicine, sold only against a valid prescription.</p></details>
+      <details><summary>Where do you deliver?</summary><p>Bangalore and Delhi only, for now.</p></details>
+      <details><summary>Who can order?</summary><p>Adults 21+ with a prescription from a registered practitioner.</p></details>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer__logo">Paapi Mfg Co.</div>
+    <p class="footer__legal">AYUSH-certified Ayurvedic proprietary medicine. Sold only on a valid prescription to adults 21+. Delivery in Bangalore &amp; Delhi only. Use under medical supervision. Keep out of reach of children. Do not drive after use.</p>
+    <p class="label">© 2026 Paapi Mfg Co. · <a href="#" data-wa-link>WhatsApp us</a></p>
+  </footer>
+
+  <!-- Floating WhatsApp -->
+  <a class="wa-fab" href="#" data-wa-link aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+  </a>
+
+  <!-- Cart drawer -->
+  <div class="scrim" data-scrim hidden></div>
+  <aside class="cart" data-cart aria-label="Cart" aria-hidden="true">
+    <div class="cart__head">
+      <p class="label">Your cart</p>
+      <button class="cart__close" data-close-cart aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart__items" data-cart-items></div>
+    <div class="cart__foot">
+      <label class="label" for="city">Deliver to</label>
+      <select id="city" data-city>
+        <option value="Bangalore">Bangalore</option>
+        <option value="Delhi">Delhi</option>
+      </select>
+      <label class="check"><input type="checkbox" data-rx /> I have a prescription (or need a doctor consult)</label>
+      <div class="cart__total"><span>Total</span><b data-cart-total>₹0</b></div>
+      <button class="btn btn--wa" data-checkout disabled>Order on WhatsApp</button>
+      <p class="cart__note">Prescription is verified on WhatsApp before dispatch.</p>
+    </div>
+  </aside>
+
+  <!-- Age / city gate -->
+  <div class="gate" data-gate hidden>
+    <div class="gate__box">
+      <p class="label">Before you enter</p>
+      <h2>Are you 21 or older?</h2>
+      <p>Paapi gummies are prescription-based Ayurvedic medicine, delivered in Bangalore &amp; Delhi only.</p>
+      <div class="gate__btns">
+        <button class="btn btn--primary" data-gate-yes>Yes, I'm 21+</button>
+        <a class="btn btn--ghost" href="https://www.google.com">No</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
