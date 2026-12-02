@@ -18,7 +18,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body { background: var(--ink); color: var(--cream); font-family: var(--body); line-height: 1.5; overflow-x: hidden; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
@@ -71,7 +71,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .spin .spin__mid { font-family: var(--display); font-size: 38px; letter-spacing: 0; }
 @keyframes spin-ring { to { transform: rotate(360deg); } }
 
-.sticker { position: absolute; z-index: 6; right: -10px; bottom: 4%; background: var(--teal); color: var(--ink); font-family: var(--display); font-size: 18px; line-height: 1; text-transform: uppercase; text-align: center; padding: 12px 14px; border: 3px solid var(--ink); border-radius: 10px; transform: rotate(9deg); box-shadow: 5px 5px 0 var(--ink); }
 
 .wobble { display: inline-block; animation: wobble 2.6s ease-in-out infinite; transform-origin: 30% 80%; }
 @keyframes wobble { 0%,100% { rotate: -3deg; } 50% { rotate: 3deg; } }
@@ -83,7 +82,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .flavours span::after { content: "✺"; margin-left: 52px; color: var(--ink); -webkit-text-stroke: 0; }
 
 /* Trust */
-.trust { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.trust { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .trust div { padding: 28px var(--pad); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
 .trust div:last-child { border-right: 0; }
 .trust b { font-family: var(--display); font-weight: 400; font-size: clamp(24px, 2.6vw, 36px); color: var(--yellow); }
@@ -189,7 +188,6 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .trust div:nth-child(1) b { color: var(--pink); }
 .trust div:nth-child(2) b { color: var(--yellow); }
 .trust div:nth-child(3) b { color: var(--teal); }
-.trust div:nth-child(4) b { color: var(--orange); }
 .section-head h2 { text-shadow: 4px 4px 0 var(--pink); }
 #how .section-head h2 { text-shadow: 4px 4px 0 var(--teal); }
 .card { border-radius: 16px; overflow: hidden; border: 2px solid var(--accent); box-shadow: 8px 8px 0 var(--accent); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
@@ -207,7 +205,6 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
 @media (max-width: 860px) {
   .spin { --s: 96px; }
-  .sticker { font-size: 14px; right: 0; padding: 9px 10px; }
   .steps li { transform: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -218,10 +215,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; min-height: auto; }
   .hero__media { order: -1; }
-  .hero__stamp { left: auto; right: 12px; bottom: -20px; width: 92px; height: 92px; font-size: 13px; }
-  .trust { grid-template-columns: repeat(2, 1fr); }
-  .trust div:nth-child(2) { border-right: 0; }
-  .trust div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .trust div { padding: 20px 14px; }
   .steps { grid-template-columns: 1fr; }
   .band__img { aspect-ratio: 4 / 3; }
   .nav__links a { display: none; }
