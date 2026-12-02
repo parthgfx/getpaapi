@@ -53,7 +53,7 @@ let cart = Object.fromEntries(Object.entries(saved).filter(([k, q]) => parseKey(
 // ---- Products ----
 const chips = (group, pid, items, sel, label) => `
   <fieldset class="opt">
-    <legend>${group === "strength" ? "Vijaya strength" : "Pack · 1 a day"}</legend>
+    <legend>${group === "strength" ? "Vijaya strength" : "Pack size"}</legend>
     <div class="opt__chips opt__chips--${items.length}">
       ${items.map((it) => `
         <label class="chip">
