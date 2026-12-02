@@ -6,7 +6,7 @@
 - Flavours: Bloody Berry (mixed berry), Rose Reaper (rose/gulab), Orange Ogre (orange), Mango Malice (Alphonso mango), Sinful Sour (sour green apple)
 - Vijaya extract strength: 3%, 5%, 7%, 10%, 12.5% (set by your prescription)
 - Packs: Trial (3 pieces), 1 Week (7 pieces), Fortnight (14 pieces), 1 Month (30 pieces)
-- Prices: from ₹230 (3% trial) to ₹13,710 (12.5%, 30 pieces). Example: 5% Vijaya, 7 pieces = ₹960
+- Prices: from ₹310 (3% trial) to ₹9,600 (12.5%, 30 pieces). Example: 5% Vijaya, 7 pieces = ₹960. Bigger packs save more: up to 55% off.
 
 ## How to order
 1. Choose flavour, strength and pack at https://getpaapi.in/

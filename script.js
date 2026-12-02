@@ -18,15 +18,15 @@ const STRENGTHS = [
   { id: "10", label: "10%", marketPerPiece: 400 },
   { id: "12.5", label: "12.5%", marketPerPiece: 500 },
 ];
-// Rule, defined on a 7-piece pack: list price = market + ₹350, our price = market − ₹300.
-// Other packs use the same per-piece rates (₹50 up / ₹300÷7 down per piece).
+// List (struck-through) price = market + ₹350 per 7 pieces.
+// Our price = market minus a pack discount that grows with pack size,
+// so bigger (pricier) packs always save more. Week at 24% keeps 5% / 7 pcs at ₹960.
 const LIST_UP_PER_7 = 350;
-const SALE_DOWN_PER_7 = 300;
 const PACKS = [
-  { id: "trial", label: "Trial", pieces: 3 },
-  { id: "week", label: "1 Week", pieces: 7 },
-  { id: "fortnight", label: "Fortnight", pieces: 14 },
-  { id: "month", label: "1 Month", pieces: 30 },
+  { id: "trial", label: "Trial", pieces: 3, off: 0.15 },
+  { id: "week", label: "1 Week", pieces: 7, off: 0.24 },
+  { id: "fortnight", label: "Fortnight", pieces: 14, off: 0.30 },
+  { id: "month", label: "1 Month", pieces: 30, off: 0.36 },
 ];
 const DEFAULT = { strength: "5", pack: "week" };
 
@@ -41,8 +41,8 @@ function quote(strengthId, packId) {
   const st = byId(STRENGTHS, strengthId), pk = byId(PACKS, packId);
   const market = st.marketPerPiece * pk.pieces;
   const list = r10(market + (LIST_UP_PER_7 * pk.pieces) / 7);
-  const sale = r10(market - (SALE_DOWN_PER_7 * pk.pieces) / 7);
-  return { sale, list, save: list - sale };
+  const sale = r10(market * (1 - pk.off));
+  return { sale, list, save: list - sale, pct: Math.round(((list - sale) / list) * 100) };
 }
 const priceOf = (st, pk) => quote(st, pk).sale;
 
@@ -104,10 +104,10 @@ function readCard(card) {
 }
 function refreshCard(card) {
   const { st, pk } = readCard(card);
-  const { sale, list, save } = quote(st, pk);
+  const { sale, list, save, pct } = quote(st, pk);
   $("[data-price]", card).textContent = inr(sale);
   $("[data-list]", card).textContent = inr(list);
-  $("[data-save]", card).textContent = `Save ${inr(save)}`;
+  $("[data-save]", card).textContent = `Save ${inr(save)} (${pct}% off)`;
   $("[data-unit]", card).textContent = `${inr(Math.round(sale / byId(PACKS, pk).pieces))}/piece`;
   $("[data-tag]", card).textContent = `${byId(STRENGTHS, st).label} Vijaya`;
 }
