@@ -190,13 +190,21 @@ function render() {
 const rx = $("[data-rx]");
 const city = $("[data-city]");
 const credit = $("[data-trial-credit]");
+// Empty cart: button stays live and sends an order enquiry. With items: needs the prescription tick.
 function updateCheckout() {
-  $("[data-checkout]").disabled = !(cartKeys().length && rx.checked);
+  $("[data-checkout]").disabled = cartKeys().length > 0 && !rx.checked;
 }
 rx.addEventListener("change", updateCheckout);
 credit.addEventListener("change", () => ($("[data-credit-note]").hidden = !credit.checked));
 
 function orderMessage(keys) {
+  if (!keys.length) return [
+    "Hi Paapi! I'd like to place an order for your Vijaya gummies.",
+    "Can you help me pick the flavour, strength and pack size?",
+    "",
+    `Deliver to: ${city.value}`,
+    "Prescription: I'll share it here (or I need a doctor consult).",
+  ].join("\n");
   const total = cartTotal(keys), mrp = cartMrp(keys);
   const packs = keys.reduce((n, k) => n + cart[k], 0);
   const pieces = keys.reduce((n, k) => n + cart[k] * parseKey(k).pk.pieces, 0);
